@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OUT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/restored"
+
+mkdir -p "$OUT_DIR"
+cat "$SCRIPT_DIR"/vendor_boot_twrp_s6205.tar.gz.part* | tar -xzf - -C "$OUT_DIR"
+cat "$SCRIPT_DIR"/vendor_boot_fox_s6205.tar.gz.part* | tar -xzf - -C "$OUT_DIR"
+
+(cd "$OUT_DIR" && sha256sum -c "$SCRIPT_DIR/SHA256SUMS.txt")
+echo "Restored to: $OUT_DIR"
+ls -lh "$OUT_DIR"

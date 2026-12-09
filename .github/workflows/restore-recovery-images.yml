@@ -1,0 +1,79 @@
+name: Restore Philips S6205 Recovery Images
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'releases/**'
+      - '.github/workflows/restore-recovery-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore-and-publish:
+    name: Reassemble & Verify Recovery Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore split-volume archives
+        run: |
+          set -euo pipefail
+          mkdir -p restored
+          cat releases/vendor_boot_twrp_s6205.tar.gz.part* | tar -xzf - -C restored
+          cat releases/vendor_boot_fox_s6205.tar.gz.part* | tar -xzf - -C restored
+          cp releases/SHA256SUMS.txt restored/SHA256SUMS.txt
+          ls -lh restored/
+
+      - name: Verify SHA-256 integrity
+        run: |
+          set -euo pipefail
+          cd restored
+          sha256sum -c ../releases/SHA256SUMS.txt
+
+      - name: Upload restored images as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: s6205-recovery-images
+          path: restored/*
+          retention-days: 90
+
+      - name: Publish or update GitHub Release (s6205-recovery-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="s6205-recovery-latest"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target "${{ github.sha }}" \
+              --title "Philips S6205 (UMS9230) Recovery Builds" \
+              --notes "Auto-restored from split-volume archives in \`releases/\` and verified via SHA-256."
+          fi
+          gh release upload "$TAG" \
+            restored/vendor_boot_twrp_s6205.img \
+            restored/vendor_boot_fox_s6205.img \
+            restored/SHA256SUMS.txt \
+            --clobber
+
+      - name: Write build summary
+        run: |
+          {
+            echo "## Philips S6205 (UMS9230) Recovery 还原完成"
+            echo ""
+            echo "| 文件 | 大小 | SHA-256 |"
+            echo "| --- | --- | --- |"
+            for f in restored/vendor_boot_*.img; do
+              name="$(basename "$f")"
+              size="$(stat -c%s "$f")"
+              sha="$(sha256sum "$f" | awk '{print $1}')"
+              echo "| \`$name\` | $size bytes | \`$sha\` |"
+            done
+            echo ""
+            echo "可在当前页面的 **Artifacts (`s6205-recovery-images`)** 或仓库右侧 **Releases (`s6205-recovery-latest`)** 直接下载完整 \`.img\`。"
+          } >> "$GITHUB_STEP_SUMMARY"
