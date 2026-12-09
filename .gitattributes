@@ -1,0 +1,9 @@
+releases/*.part* binary
+releases/SHA256SUMS.txt text eol=lf
+releases/PARTS_SHA256SUMS.txt text eol=lf
+releases/restore.sh text eol=lf
+*.img binary
+*.gz binary
+*.zip binary
+*.bin binary
+*.7z.* binary

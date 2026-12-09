@@ -21,16 +21,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify split-volume parts integrity
+        run: |
+          set -euo pipefail
+          ls -lh releases/
+          cd releases
+          sha256sum -c PARTS_SHA256SUMS.txt
+
       - name: Restore split-volume archives
         run: |
           set -euo pipefail
           mkdir -p restored
-          cat releases/vendor_boot_twrp_s6205.tar.gz.part* | tar -xzf - -C restored
-          cat releases/vendor_boot_fox_s6205.tar.gz.part* | tar -xzf - -C restored
+          LC_ALL=C cat releases/vendor_boot_twrp_s6205.tar.gz.part* > /tmp/twrp.tar.gz
+          LC_ALL=C cat releases/vendor_boot_fox_s6205.tar.gz.part* > /tmp/fox.tar.gz
+          tar -xzf /tmp/twrp.tar.gz -C restored
+          tar -xzf /tmp/fox.tar.gz -C restored
+          rm -f /tmp/twrp.tar.gz /tmp/fox.tar.gz
           cp releases/SHA256SUMS.txt restored/SHA256SUMS.txt
           ls -lh restored/
 
-      - name: Verify SHA-256 integrity
+      - name: Verify restored image SHA-256
         run: |
           set -euo pipefail
           cd restored
