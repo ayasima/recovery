@@ -171,18 +171,29 @@ export default function App() {
 
   useEffect(() => {
     const init = async () => {
-      try {
-        const res = await fetch('/src/assets/downloads/manifest.json');
-        const ct = res.headers.get('content-type') || '';
-        if (res.ok && !ct.includes('text/html')) {
-          const data: unknown = await res.json();
-          if (Array.isArray(data)) {
-            setBuiltRecoveries(data as BuiltRecoveryArtifact[]);
+      const candidates = [
+        { id: 'twrp', label: 'TWRP 3.7.1_12 (推荐稳定)', fileName: 'vendor_boot_twrp_s6205.img' },
+        { id: 'fox', label: 'OrangeFox (扩展功能)', fileName: 'vendor_boot_fox_s6205.img' },
+      ];
+      void Promise.all(
+        candidates.map(async (item) => {
+          try {
+            const res = await fetch(`/${item.fileName}`, { method: 'HEAD' });
+            const ct = res.headers.get('content-type') || '';
+            const len = Number(res.headers.get('content-length') || '0');
+            if (res.ok && !ct.includes('text/html') && len > 1024 * 1024) {
+              return { ...item, sizeBytes: len, href: `/${item.fileName}` };
+            }
+          } catch {
+            // ignore
           }
-        }
-      } catch {
-        // ignore if manifest not present
-      }
+          return null;
+        })
+      ).then((found) => {
+        setBuiltRecoveries(
+          found.filter((x): x is BuiltRecoveryArtifact => x !== null)
+        );
+      });
 
       try {
         const head = await fetch('/vendor_boot_a.zip', { method: 'HEAD' });
