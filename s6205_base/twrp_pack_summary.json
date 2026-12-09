@@ -1,0 +1,15 @@
+{
+  "output_image": "vendor_boot_twrp_s6205.img",
+  "recovery_flavor": "TWRP 3.7.1_12 (from TWRP_S665L donor, Philips S6205 D268 adapted)",
+  "total_size_bytes": 70885376,
+  "total_size_mib": 67.6,
+  "partition_limit_bytes": 104857600,
+  "sha256": "c0d558244db08bf9ce972fa32472dd399d53810a4925d4aaa217fd993a4c4281",
+  "ramdisk0_platform_lz4_bytes": 9619452,
+  "ramdisk1_twrp_lz4_bytes": 61134799,
+  "ramdisk1_twrp_cpio_bytes": 108894720,
+  "ramdisk1_entries": 4067,
+  "injected_s6205_ko_count": 146,
+  "dtb_bytes": 122641,
+  "lz4_roundtrip_verified": true
+}

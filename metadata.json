@@ -1,0 +1,6 @@
+{
+  "name": "RecoveryPort Studio",
+  "description": "手机 Recovery 自动移植工作平台，支持 Android 镜像解析、设备树重构与 GitHub Actions 自动打包导出。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

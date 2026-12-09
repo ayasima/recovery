@@ -1,0 +1,586 @@
+[
+  {
+    "name": "aes-ce-ccm.ko",
+    "size": 20790
+  },
+  {
+    "name": "aes-neon-blk.ko",
+    "size": 51302
+  },
+  {
+    "name": "agdsp_access.ko",
+    "size": 47414
+  },
+  {
+    "name": "apsys-dvfs.ko",
+    "size": 326014
+  },
+  {
+    "name": "arc4.ko",
+    "size": 11982
+  },
+  {
+    "name": "asix.ko",
+    "size": 171574
+  },
+  {
+    "name": "audio-dsp-dump.ko",
+    "size": 75166
+  },
+  {
+    "name": "audio-pipe.ko",
+    "size": 43782
+  },
+  {
+    "name": "audio_mem.ko",
+    "size": 51102
+  },
+  {
+    "name": "audio_sipc.ko",
+    "size": 92606
+  },
+  {
+    "name": "ax88179_178a.ko",
+    "size": 63046
+  },
+  {
+    "name": "bq2560x-charger.ko",
+    "size": 62606
+  },
+  {
+    "name": "cdfinger_fp.ko",
+    "size": 32094
+  },
+  {
+    "name": "clk-sprd.ko",
+    "size": 39718
+  },
+  {
+    "name": "core.ko",
+    "size": 18054
+  },
+  {
+    "name": "eta6953_charger.ko",
+    "size": 42006
+  },
+  {
+    "name": "extcon-usb-gpio.ko",
+    "size": 17950
+  },
+  {
+    "name": "flash_ic_ocp8137.ko",
+    "size": 20174
+  },
+  {
+    "name": "focaltech_fp.ko",
+    "size": 55598
+  },
+  {
+    "name": "fortsense_fp.ko",
+    "size": 49342
+  },
+  {
+    "name": "galaxycore.ko",
+    "size": 297022
+  },
+  {
+    "name": "ghash-ce.ko",
+    "size": 36910
+  },
+  {
+    "name": "gpio-eic-sprd.ko",
+    "size": 42134
+  },
+  {
+    "name": "gpio-pmic-eic-sprd.ko",
+    "size": 20550
+  },
+  {
+    "name": "gpio-sprd.ko",
+    "size": 25646
+  },
+  {
+    "name": "gpio.ko",
+    "size": 18734
+  },
+  {
+    "name": "i2c-sprd-hw-v2.ko",
+    "size": 28942
+  },
+  {
+    "name": "i2c-sprd.ko",
+    "size": 44110
+  },
+  {
+    "name": "icnl9922_spi.ko",
+    "size": 579118
+  },
+  {
+    "name": "ion_cma_heap.ko",
+    "size": 33702
+  },
+  {
+    "name": "ion_ipc_trusty.ko",
+    "size": 21830
+  },
+  {
+    "name": "jdchipset_9365T_9365TR.ko",
+    "size": 350342
+  },
+  {
+    "name": "jpg.ko",
+    "size": 80798
+  },
+  {
+    "name": "kfifo_buf.ko",
+    "size": 18502
+  },
+  {
+    "name": "lcdbias_ocp2131.ko",
+    "size": 19198
+  },
+  {
+    "name": "leds-sc27xx-bltc.ko",
+    "size": 18206
+  },
+  {
+    "name": "ledtrig-pattern.ko",
+    "size": 21070
+  },
+  {
+    "name": "mcdt_hw_r2p0.ko",
+    "size": 96670
+  },
+  {
+    "name": "microarray_fp.ko",
+    "size": 51566
+  },
+  {
+    "name": "misc_sprd_uid.ko",
+    "size": 14590
+  },
+  {
+    "name": "mmc_hsq.ko",
+    "size": 20054
+  },
+  {
+    "name": "mmc_swcq.ko",
+    "size": 75358
+  },
+  {
+    "name": "musb_hdrc.ko",
+    "size": 344086
+  },
+  {
+    "name": "musb_sprd.ko",
+    "size": 68438
+  },
+  {
+    "name": "nvmem-sc27xx-efuse.ko",
+    "size": 19550
+  },
+  {
+    "name": "nvmem_sprd_cache_efuse.ko",
+    "size": 16462
+  },
+  {
+    "name": "nvmem_sprd_efuse.ko",
+    "size": 20710
+  },
+  {
+    "name": "phy-sprd-qogirl6.ko",
+    "size": 34910
+  },
+  {
+    "name": "pinctrl-sprd-qogirl6.ko",
+    "size": 46926
+  },
+  {
+    "name": "pinctrl-sprd.ko",
+    "size": 29006
+  },
+  {
+    "name": "pinctrl.ko",
+    "size": 17134
+  },
+  {
+    "name": "pwm-sprd.ko",
+    "size": 17142
+  },
+  {
+    "name": "rpmb.ko",
+    "size": 49198
+  },
+  {
+    "name": "rtc-sc27xx.ko",
+    "size": 25622
+  },
+  {
+    "name": "sblock_bridge.ko",
+    "size": 19030
+  },
+  {
+    "name": "sbuf_bridge.ko",
+    "size": 20406
+  },
+  {
+    "name": "sc2730-regulator.ko",
+    "size": 32142
+  },
+  {
+    "name": "sc27xx-poweroff.ko",
+    "size": 16222
+  },
+  {
+    "name": "sc27xx-vibra.ko",
+    "size": 16358
+  },
+  {
+    "name": "sc27xx_adc.ko",
+    "size": 39918
+  },
+  {
+    "name": "sc27xx_fast_charger.ko",
+    "size": 25734
+  },
+  {
+    "name": "sc27xx_fuel_gauge.ko",
+    "size": 112774
+  },
+  {
+    "name": "sc27xx_pd.ko",
+    "size": 63822
+  },
+  {
+    "name": "sc27xx_typec.ko",
+    "size": 37694
+  },
+  {
+    "name": "sdhci-sprd.ko",
+    "size": 149854
+  },
+  {
+    "name": "sensorhub.ko",
+    "size": 67862
+  },
+  {
+    "name": "seth.ko",
+    "size": 44510
+  },
+  {
+    "name": "sha1-ce.ko",
+    "size": 17638
+  },
+  {
+    "name": "sipc-core.ko",
+    "size": 229006
+  },
+  {
+    "name": "sipx.ko",
+    "size": 59478
+  },
+  {
+    "name": "slog_bridge.ko",
+    "size": 30382
+  },
+  {
+    "name": "snd-soc-sprd-card.ko",
+    "size": 129214
+  },
+  {
+    "name": "snd-soc-sprd-codec-sc2730-power-dev.ko",
+    "size": 26822
+  },
+  {
+    "name": "snd-soc-sprd-codec-sc2730-power.ko",
+    "size": 53502
+  },
+  {
+    "name": "snd-soc-sprd-codec-sc2730.ko",
+    "size": 415142
+  },
+  {
+    "name": "snd-soc-sprd-dummy-codec.ko",
+    "size": 12830
+  },
+  {
+    "name": "snd-soc-sprd-pa-aw87xxx.ko",
+    "size": 217350
+  },
+  {
+    "name": "snd-soc-sprd-pdm-r2p0.ko",
+    "size": 51238
+  },
+  {
+    "name": "snd-soc-sprd-vbc-fe.ko",
+    "size": 45598
+  },
+  {
+    "name": "snd-soc-sprd-vbc-v4.ko",
+    "size": 899854
+  },
+  {
+    "name": "spi-sprd-adi.ko",
+    "size": 25382
+  },
+  {
+    "name": "spi-sprd.ko",
+    "size": 40622
+  },
+  {
+    "name": "spipe.ko",
+    "size": 24750
+  },
+  {
+    "name": "spool.ko",
+    "size": 33270
+  },
+  {
+    "name": "sprd-bc1p2.ko",
+    "size": 28750
+  },
+  {
+    "name": "sprd-charger-manager.ko",
+    "size": 269758
+  },
+  {
+    "name": "sprd-compr-2stage-dma.ko",
+    "size": 82358
+  },
+  {
+    "name": "sprd-cpufreq-public.ko",
+    "size": 14134
+  },
+  {
+    "name": "sprd-cpufreq-v2.ko",
+    "size": 54390
+  },
+  {
+    "name": "sprd-dma.ko",
+    "size": 39086
+  },
+  {
+    "name": "sprd-dmaengine-pcm.ko",
+    "size": 58302
+  },
+  {
+    "name": "sprd-drm.ko",
+    "size": 941622
+  },
+  {
+    "name": "sprd-gsp.ko",
+    "size": 611166
+  },
+  {
+    "name": "sprd-ion.ko",
+    "size": 34814
+  },
+  {
+    "name": "sprd-platform-pcm-routing.ko",
+    "size": 146438
+  },
+  {
+    "name": "sprd-sc27xx-spi.ko",
+    "size": 18870
+  },
+  {
+    "name": "sprd-sipc-virt-bus.ko",
+    "size": 11678
+  },
+  {
+    "name": "sprd-vsp-pw-domain.ko",
+    "size": 19174
+  },
+  {
+    "name": "sprd_7sreset.ko",
+    "size": 22254
+  },
+  {
+    "name": "sprd_apipe.ko",
+    "size": 41150
+  },
+  {
+    "name": "sprd_audcp_boot.ko",
+    "size": 19886
+  },
+  {
+    "name": "sprd_audcp_dvfs.ko",
+    "size": 58742
+  },
+  {
+    "name": "sprd_battery_info.ko",
+    "size": 29134
+  },
+  {
+    "name": "sprd_camera.ko",
+    "size": 2665838
+  },
+  {
+    "name": "sprd_camsys_pw_domain.ko",
+    "size": 102326
+  },
+  {
+    "name": "sprd_cpp.ko",
+    "size": 188654
+  },
+  {
+    "name": "sprd_flash_drv.ko",
+    "size": 24294
+  },
+  {
+    "name": "sprd_hwspinlock.ko",
+    "size": 15718
+  },
+  {
+    "name": "sprd_iq.ko",
+    "size": 32366
+  },
+  {
+    "name": "sprd_manufacturer_model.ko",
+    "size": 12990
+  },
+  {
+    "name": "sprd_modem_loader.ko",
+    "size": 57990
+  },
+  {
+    "name": "sprd_pdbg.ko",
+    "size": 38606
+  },
+  {
+    "name": "sprd_pmic_refout.ko",
+    "size": 18398
+  },
+  {
+    "name": "sprd_pmic_syscon.ko",
+    "size": 17974
+  },
+  {
+    "name": "sprd_power_manager.ko",
+    "size": 46062
+  },
+  {
+    "name": "sprd_power_stat.ko",
+    "size": 40870
+  },
+  {
+    "name": "sprd_sensor.ko",
+    "size": 198070
+  },
+  {
+    "name": "sprd_shm.ko",
+    "size": 27902
+  },
+  {
+    "name": "sprd_sip_svc.ko",
+    "size": 26734
+  },
+  {
+    "name": "sprd_soc_id.ko",
+    "size": 17566
+  },
+  {
+    "name": "sprd_systimer.ko",
+    "size": 17966
+  },
+  {
+    "name": "sprd_tcpm.ko",
+    "size": 168430
+  },
+  {
+    "name": "sprd_time_sync.ko",
+    "size": 25910
+  },
+  {
+    "name": "sprd_time_sync_cp.ko",
+    "size": 8894
+  },
+  {
+    "name": "sprd_usbpinmux_qogirl6.ko",
+    "size": 17526
+  },
+  {
+    "name": "sprd_wdt_fiq.ko",
+    "size": 27014
+  },
+  {
+    "name": "st21nfc.ko",
+    "size": 50670
+  },
+  {
+    "name": "trusty-ipc.ko",
+    "size": 83198
+  },
+  {
+    "name": "trusty-irq.ko",
+    "size": 39542
+  },
+  {
+    "name": "trusty-log.ko",
+    "size": 27910
+  },
+  {
+    "name": "trusty-pm.ko",
+    "size": 13118
+  },
+  {
+    "name": "trusty-tui.ko",
+    "size": 24230
+  },
+  {
+    "name": "trusty-virtio.ko",
+    "size": 34174
+  },
+  {
+    "name": "trusty.ko",
+    "size": 57390
+  },
+  {
+    "name": "twofish_common.ko",
+    "size": 21398
+  },
+  {
+    "name": "twofish_generic.ko",
+    "size": 15294
+  },
+  {
+    "name": "ufs-sprd_qogirl6.ko",
+    "size": 71590
+  },
+  {
+    "name": "ump518-regulator.ko",
+    "size": 31262
+  },
+  {
+    "name": "ums9230-clk.ko",
+    "size": 332334
+  },
+  {
+    "name": "unisoc-iommu.ko",
+    "size": 122662
+  },
+  {
+    "name": "unisoc-mailbox.ko",
+    "size": 54030
+  },
+  {
+    "name": "usb_f_vser.ko",
+    "size": 74350
+  },
+  {
+    "name": "virt-dma.ko",
+    "size": 17174
+  },
+  {
+    "name": "vsp.ko",
+    "size": 111854
+  },
+  {
+    "name": "zram.ko",
+    "size": 91694
+  },
+  {
+    "name": "zsmalloc.ko",
+    "size": 58110
+  }
+]

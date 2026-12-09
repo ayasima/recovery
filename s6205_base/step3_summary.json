@@ -1,0 +1,16 @@
+{
+  "entries_total": 5715,
+  "injected_s6205_ko_count": 146,
+  "recovery_cpio_size": 112742400,
+  "recovery_cpio_sha256": "b0cb57d9e738605e3a55b08d32be8e136d86a4d58f86c3490dcff02c155987ab",
+  "recovery_lz4_size": 63588862,
+  "recovery_lz4_sha256": "4951a44c9cead4b611664639778878aee73f0990783f9a08472156569bc349f8",
+  "lz4_roundtrip_verified": true,
+  "prepack_audit_fixes": [
+    "Added sys.usb.controller=musb-hdrc.0.auto to prop.default",
+    "Set ro.sf.lcd_density=320, ro.recovery.ui.dropscreen=1, ro.recovery.ui.margin_height=45",
+    "Updated ro.vndk.version=33 and full S6205 ro.product.ab_ota_partitions",
+    "Synced first_stage_ramdisk/fstab.ums9230_1h10 from S6205 stock (erofs odm & vendor_dlkm)"
+  ],
+  "estimated_final_vendor_boot_size": 73342976
+}
