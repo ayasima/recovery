@@ -9,6 +9,8 @@ OUT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/restored"
 mkdir -p "$OUT_DIR"
 LC_ALL=C cat "$SCRIPT_DIR"/vendor_boot_twrp_s6205.tar.gz.part* | tar -xzf - -C "$OUT_DIR"
 LC_ALL=C cat "$SCRIPT_DIR"/vendor_boot_fox_s6205.tar.gz.part* | tar -xzf - -C "$OUT_DIR"
+LC_ALL=C cat "$SCRIPT_DIR"/vendor_boot_stockmod_s6205.tar.gz.part* | tar -xzf - -C "$OUT_DIR"
+tar -xzf "$SCRIPT_DIR"/uboot_a_volup_rec.tar.gz -C "$OUT_DIR"
 
 (cd "$OUT_DIR" && sha256sum -c "$SCRIPT_DIR/SHA256SUMS.txt")
 echo "Restored to: $OUT_DIR"
