@@ -1,367 +1,162 @@
-import { useEffect, useMemo, useState } from 'react';
-import { unzipSync } from 'fflate';
-import { Sidebar, type BuiltRecoveryArtifact } from './components/Sidebar';
-import { StageConfigure } from './components/StageConfigure';
-import { StageGitHub } from './components/StageGitHub';
-import { StageInspect } from './components/StageInspect';
-import { StageTree } from './components/StageTree';
-import { TopBar, type WorkbenchStage } from './components/TopBar';
-import {
-  deriveDeviceConfigFromParsed,
-  parseBootImage,
-  synthesizeSampleBootImage,
-} from './lib/bootImageParser';
-import { generateDeviceTreeFiles, VARIANT_META } from './lib/deviceTreeGenerator';
-import {
-  createRepositoryZipBlob,
-  generateGitHubWorkflow,
-  generatePushScript,
-} from './lib/githubPackager';
-import type { DeviceConfig, GitHubPackConfig, ParsedBootImage } from './types/recovery';
+import { useState } from 'react';
+import { ShieldAlert, Terminal, Wrench, Cpu, HardDrive } from 'lucide-react';
 
 export default function App() {
-  const [isDark, setIsDark] = useState(false);
-  const [activeStage, setActiveStage] = useState<WorkbenchStage>('inspect');
-  const [activePresetId, setActivePresetId] = useState<string | null>('xiaomi_marble_v2');
-  const [hasWorkspaceDump, setHasWorkspaceDump] = useState(false);
-  const [builtRecoveries, setBuiltRecoveries] = useState<BuiltRecoveryArtifact[]>([]);
-  const [isParsing, setIsParsing] = useState(false);
-  const [parsed, setParsed] = useState<ParsedBootImage | null>(null);
-  const [deviceConfig, setDeviceConfig] = useState<DeviceConfig>(() => {
-    const sample = synthesizeSampleBootImage('xiaomi_marble_v2');
-    // Temporary initial config until async SHA-256 parse settles in useEffect
-    return {
-      variant: 'twrp',
-      variantBranch: 'twrp-12.1',
-      brand: 'xiaomi',
-      codename: 'marble',
-      modelName: '23049PCD8G',
-      platform: 'taro',
-      isUnisocPlatform: false,
-      arch: 'arm64',
-      partitionScheme: 'ab_dynamic',
-      recoveryAsBoot: false,
-      usesVendorBoot: false,
-      usesInitBoot: false,
-      headerVersion: 2,
-      pageSize: 4096,
-      baseAddr: '0x10000000',
-      kernelOffset: '0x00008000',
-      ramdiskOffset: '0x01000000',
-      secondOffset: '0x00f00000',
-      tagsOffset: '0x00000100',
-      dtbOffset: '0x01f00000',
-      cmdline: 'console=ttyMSM0,115200n8 androidboot.hardware=qcom',
-      osVersion: '14.0.0',
-      securityPatch: '2025-10-05',
-      screenResolution: '1080x2400',
-      twTheme: 'portrait_hdpi',
-      brightnessPath: '/sys/class/backlight/panel0-backlight/brightness',
-      includePrebuiltKernel: sample.buffer.length > 0,
-      includePrebuiltDtb: true,
-      supportCryptoFbe: true,
-      useAdbSideload: true,
-      enableMtp: true,
-      useNtfs3g: true,
-      disableVbmetaAvb: true,
-      sprdSignVbmeta: false,
-      maintainer: 'recovery-builder',
-      fstab: [],
-    };
-  });
-
-  const [fileOverrides, setFileOverrides] = useState<Record<string, string>>({});
-  const [packConfig, setPackConfig] = useState<GitHubPackConfig>({
-    githubUsername: 'android-builder',
-    repoName: 'twrp_device_xiaomi_marble',
-    branchName: 'main',
-    manifestBranch: 'twrp-12.1',
-    workflowMode: 'prebuilt_tree',
-    stockImageUrl: '',
-    buildTarget: 'recoveryimage',
-    includePrebuiltBinaries: true,
-    autoReleaseOnPush: true,
-    uploadActionArtifact: true,
-    runnerOs: 'ubuntu-22.04',
-    tgNotifyEnabled: false,
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-  }, [isDark]);
-
-  const applyParsedImage = (result: ParsedBootImage) => {
-    setParsed(result);
-    const derived = deriveDeviceConfigFromParsed(result);
-    setDeviceConfig(derived);
-    setFileOverrides({});
-    const meta = VARIANT_META[derived.variant];
-    setPackConfig((prev) => ({
-      ...prev,
-      repoName: `${meta.productPrefix}_device_${derived.brand}_${derived.codename}`,
-      manifestBranch: derived.variantBranch,
-      workflowMode: derived.isUnisocPlatform ? 'sprd_auto_dtgen' : 'prebuilt_tree',
-      buildTarget: derived.usesVendorBoot
-        ? 'vendorbootimage'
-        : derived.recoveryAsBoot
-        ? 'bootimage'
-        : 'recoveryimage',
-    }));
-  };
-
-  const handleLoadPreset = async (presetId: string) => {
-    setIsParsing(true);
-    setActivePresetId(presetId);
-    try {
-      const { buffer, fileName } = synthesizeSampleBootImage(presetId);
-      const result = await parseBootImage(buffer, fileName);
-      applyParsedImage(result);
-    } finally {
-      setIsParsing(false);
-    }
-  };
-
-  const extractImageBytesIfZip = (
-    rawBytes: Uint8Array,
-    originalName: string
-  ): { bytes: Uint8Array; name: string } => {
-    if (originalName.toLowerCase().endsWith('.zip') || (rawBytes[0] === 0x50 && rawBytes[1] === 0x4b)) {
-      const entries = unzipSync(rawBytes);
-      const targetName =
-        Object.keys(entries).find((k) => /\.(img|bin)$/i.test(k) && !k.startsWith('__MACOSX')) ||
-        Object.keys(entries)[0];
-      if (targetName && entries[targetName]) {
-        return { bytes: entries[targetName], name: targetName };
-      }
-    }
-    return { bytes: rawBytes, name: originalName };
-  };
-
-  const handleLoadWorkspaceDump = async () => {
-    setIsParsing(true);
-    setActivePresetId('workspace_vendor_boot');
-    try {
-      const res = await fetch('/vendor_boot_a.zip');
-      const ct = res.headers.get('content-type') || '';
-      if (!res.ok || ct.includes('text/html')) throw new Error('Workspace dump not found');
-      const arrayBuf = await res.arrayBuffer();
-      const raw = new Uint8Array(arrayBuf);
-      if (raw[0] !== 0x50 || raw[1] !== 0x4b) throw new Error('Invalid zip');
-      const { bytes, name } = extractImageBytesIfZip(raw, 'vendor_boot_a.zip');
-      const result = await parseBootImage(bytes, name);
-      applyParsedImage(result);
-    } finally {
-      setIsParsing(false);
-    }
-  };
-
-  const handleUploadFile = async (file: File) => {
-    setIsParsing(true);
-    setActivePresetId(null);
-    try {
-      const arrayBuf = await file.arrayBuffer();
-      const { bytes, name } = extractImageBytesIfZip(new Uint8Array(arrayBuf), file.name);
-      const result = await parseBootImage(bytes, name);
-      applyParsedImage(result);
-      setActiveStage('inspect');
-    } finally {
-      setIsParsing(false);
-    }
-  };
-
-  useEffect(() => {
-    const init = async () => {
-      const candidates = [
-        { id: 'twrp', label: 'TWRP 3.7.1_12 (推荐稳定)', fileName: 'vendor_boot_twrp_s6205.img' },
-        { id: 'fox', label: 'OrangeFox (扩展功能)', fileName: 'vendor_boot_fox_s6205.img' },
-      ];
-      void Promise.all(
-        candidates.map(async (item) => {
-          try {
-            const res = await fetch(`/${item.fileName}`, { method: 'HEAD' });
-            const ct = res.headers.get('content-type') || '';
-            const len = Number(res.headers.get('content-length') || '0');
-            if (res.ok && !ct.includes('text/html') && len > 1024 * 1024) {
-              return { ...item, sizeBytes: len, href: `/${item.fileName}` };
-            }
-          } catch {
-            // ignore
-          }
-          return null;
-        })
-      ).then((found) => {
-        setBuiltRecoveries(
-          found.filter((x): x is BuiltRecoveryArtifact => x !== null)
-        );
-      });
-
-      try {
-        const head = await fetch('/vendor_boot_a.zip', { method: 'HEAD' });
-        const ct = head.headers.get('content-type') || '';
-        if (head.ok && !ct.includes('text/html')) {
-          setHasWorkspaceDump(true);
-          await handleLoadWorkspaceDump();
-          return;
-        }
-      } catch {
-        // Ignore if not present
-      }
-      await handleLoadPreset('unisoc_sprd_ums9230');
-    };
-    void init();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleDeviceConfigChange = (next: DeviceConfig) => {
-    setDeviceConfig(next);
-    const meta = VARIANT_META[next.variant];
-    setPackConfig((prev) => ({
-      ...prev,
-      repoName: `${meta.productPrefix}_device_${next.brand}_${next.codename}`,
-      manifestBranch: next.variantBranch,
-      buildTarget: next.usesVendorBoot
-        ? 'vendorbootimage'
-        : next.recoveryAsBoot
-        ? 'bootimage'
-        : 'recoveryimage',
-    }));
-  };
-
-  const deviceTreeFiles = useMemo(
-    () => generateDeviceTreeFiles(deviceConfig, parsed),
-    [deviceConfig, parsed]
-  );
-
-  const workflowFile = useMemo(
-    () => generateGitHubWorkflow(deviceConfig, packConfig),
-    [deviceConfig, packConfig]
-  );
-
-  const pushScriptFile = useMemo(
-    () => generatePushScript(deviceConfig, packConfig),
-    [deviceConfig, packConfig]
-  );
-
-  const allBundleFiles = useMemo(() => {
-    return [...deviceTreeFiles, workflowFile, pushScriptFile].map((f) => ({
-      ...f,
-      content: fileOverrides[f.path] ?? f.content,
-    }));
-  }, [deviceTreeFiles, workflowFile, pushScriptFile, fileOverrides]);
-
-  const handleExportZip = () => {
-    const blob = createRepositoryZipBlob(
-      allBundleFiles,
-      deviceConfig,
-      parsed,
-      packConfig.includePrebuiltBinaries
-    );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${deviceConfig.codename}-${deviceConfig.variant}-github-tree.zip`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const [activeTab, setActiveTab] = useState<'recovery' | 'guide' | 'rescue'>('recovery');
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <TopBar
-        activeStage={activeStage}
-        onSelectStage={setActiveStage}
-        onQuickExportZip={handleExportZip}
-      />
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased">
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-teal-600 flex items-center justify-center font-bold text-white">
+            S6
+          </div>
+          <div>
+            <h1 className="text-base font-bold tracking-tight text-white">Philips S6205 (UMS9230) 保守刷机控制台</h1>
+            <p className="text-xs text-slate-400">零风险策略：保持 splloader 与 uboot_a 100% 原厂，仅修改 boot_a 与 vendor_boot_a</p>
+          </div>
+        </div>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          纯本地 · 零网络请求
+        </span>
+      </header>
 
-      {/* Mobile Stage Switcher */}
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden dark:border-slate-800 dark:bg-slate-900">
-        {(
-          [
-            ['inspect', '1. 镜像解析'],
-            ['configure', '2. 分区重构'],
-            ['tree', '3. 设备树'],
-            ['github', '4. GitHub 打包'],
-          ] as Array<[WorkbenchStage, string]>
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setActiveStage(id)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-              activeStage === id
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="border-b border-slate-800 bg-slate-900/40 px-6 flex gap-4">
+        {[
+          { id: 'recovery', label: '1. 镜像清单', icon: HardDrive },
+          { id: 'guide', label: '2. 音量+进Rec与单刷分区', icon: Wrench },
+          { id: 'rescue', label: '3. 深刷应急恢复', icon: ShieldAlert },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as 'recovery' | 'guide' | 'rescue')}
+              className={`flex items-center gap-2 py-3 px-4 text-xs font-semibold border-b-2 transition-colors ${
+                isActive
+                  ? 'border-teal-500 text-teal-400 bg-teal-500/5'
+                  : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div className="mx-auto flex max-w-[1440px] flex-col lg:flex-row">
-        <Sidebar
-          activeStage={activeStage}
-          onSelectStage={setActiveStage}
-          parsed={parsed}
-          activePresetId={activePresetId}
-          hasWorkspaceDump={hasWorkspaceDump}
-          builtRecoveries={builtRecoveries}
-          isParsing={isParsing}
-          onUploadFile={handleUploadFile}
-          onLoadPreset={handleLoadPreset}
-          onLoadWorkspaceDump={() => void handleLoadWorkspaceDump()}
-          isDark={isDark}
-          onToggleTheme={() => setIsDark((d) => !d)}
-        />
+      <main className="max-w-5xl mx-auto p-6 space-y-6">
+        {activeTab === 'recovery' && (
+          <div className="space-y-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+              <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
+                <Cpu className="h-4 w-4 text-teal-400" />
+                Philips S6205 (UMS9230 / D268) 交付文件清单
+              </h2>
+              <p className="text-xs text-slate-400 mb-6 leading-relaxed">
+                保持原厂 splloader 与 uboot_a 100% 不变。通过 boot_a 一阶段直检音量+ 键进入 Recovery，不依赖 /data 或 Root 环境。
+              </p>
 
-        <main className="min-w-0 flex-1 p-5 sm:p-7">
-          {activeStage === 'inspect' && (
-            <StageInspect
-              parsed={parsed}
-              onProceedToConfigure={() => setActiveStage('configure')}
-            />
-          )}
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">核心启动镜像（音量+进Rec）</span>
+                      <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">38.5 MB</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-white mb-1">boot_a_volup_s6205.img</h3>
+                    <p className="text-xs text-slate-400 mb-4">
+                      基于原厂 boot_a.bin，在 first_stage_init 移交前检测 KEY_VOLUMEUP：按住音量+开机直进 Recovery，不按 0 延迟正常启动。如需保留 Root，请先用 Magisk 修补本镜像再刷入。
+                    </p>
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-500 truncate">
+                    SHA-256: 819273a8520d133a4a0af9a38eb16ba7b129071609d36507726424420b0c2ffd
+                  </div>
+                </div>
 
-          {activeStage === 'configure' && (
-            <StageConfigure
-              config={deviceConfig}
-              onChange={handleDeviceConfigChange}
-              onProceedToTree={() => setActiveStage('tree')}
-            />
-          )}
+                <div className="rounded-lg border border-teal-500/30 bg-teal-950/20 p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-teal-400">核心 Recovery（原厂微调）</span>
+                      <span className="text-[10px] font-mono bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded">26.9 MB</span>
+                    </div>
+                    <h3 className="text-sm font-bold text-white mb-1">vendor_boot_stockmod_s6205.img</h3>
+                    <p className="text-xs text-slate-400 mb-4">
+                      100% 保留原厂 DTB/UFS 驱动；跳过“无命令”，开启免密 Root ADB，内置 flashpart 与 fastbootd 单分区刷写。
+                    </p>
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-500 truncate">
+                    SHA-256: dc17842d4c7d360de17fa66adf31a4e8f5621f14fac2628186819abd16e309be
+                  </div>
+                </div>
+              </div>
+            </div>
 
-          {activeStage === 'tree' && (
-            <StageTree
-              files={deviceTreeFiles}
-              overrides={fileOverrides}
-              onUpdateOverride={(path, content) =>
-                setFileOverrides((prev) => ({ ...prev, [path]: content }))
-              }
-              onResetOverride={(path) =>
-                setFileOverrides((prev) => {
-                  const next = { ...prev };
-                  delete next[path];
-                  return next;
-                })
-              }
-              config={deviceConfig}
-              parsed={parsed}
-              onProceedToGitHub={() => setActiveStage('github')}
-            />
-          )}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+              <h2 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
+                <Terminal className="h-4 w-4 text-teal-400" />
+                本地一键合并还原完整镜像
+              </h2>
+              <div className="rounded-lg bg-slate-950 p-4 font-mono text-xs text-slate-300 border border-slate-800 space-y-2">
+                <div className="text-slate-500"># Linux / macOS：</div>
+                <div>chmod +x releases/restore.sh &amp;&amp; ./releases/restore.sh</div>
+                <div className="text-slate-500 mt-3"># Windows：双击运行 releases\restore.bat</div>
+              </div>
+            </div>
+          </div>
+        )}
 
-          {activeStage === 'github' && (
-            <StageGitHub
-              config={deviceConfig}
-              packConfig={packConfig}
-              onChangePackConfig={setPackConfig}
-              workflowFile={workflowFile}
-              pushScriptFile={pushScriptFile}
-              totalFilesCount={allBundleFiles.length}
-              onExportZip={handleExportZip}
-            />
-          )}
-        </main>
-      </div>
+        {activeTab === 'guide' && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-4 text-xs text-slate-300">
+              <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                <Wrench className="h-4 w-4 text-teal-400" />
+                安装步骤与按键用法
+              </h2>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+                <div className="font-bold text-white mb-1">1. 刷入微调原厂 Recovery 与音量+触发 Boot（如需 Root，先用 Magisk 修补 boot_a_volup_s6205.img）</div>
+                <code className="block bg-slate-900 p-2 rounded text-teal-300 font-mono">
+                  adb push restored/vendor_boot_stockmod_s6205.img /sdcard/<br />
+                  adb push restored/boot_a_volup_s6205.img /sdcard/<br />
+                  adb shell su -c "dd if=/sdcard/vendor_boot_stockmod_s6205.img of=/dev/block/by-name/vendor_boot_a bs=4096 &amp;&amp; dd if=/sdcard/boot_a_volup_s6205.img of=/dev/block/by-name/boot_a bs=4096 &amp;&amp; sync"
+                </code>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+                <div className="font-bold text-white mb-1">2. 可选补充：开机 10 秒内短按进 Rec（Magisk 模块）</div>
+                <p className="text-slate-400 mb-2">boot_a 已支持按住音量+开机进 Rec；如还希望进入开机动画后短按也能触发，可加刷 releases/s6205_volup_recovery_module.zip。</p>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
+                <div className="font-bold text-white mb-1">3. 按住音量+ 开机进 Recovery 并单刷任意分区</div>
+                <p className="text-slate-400 mb-2">关机状态下按住 音量+ 不放并按电源键开机，保持按住音量+ 3~4 秒直到自动跳转进入 Recovery；连接电脑后执行：</p>
+                <code className="block bg-slate-900 p-2 rounded text-teal-300 font-mono">
+                  adb shell flashpart<br />
+                  adb push new.img /tmp/<br />
+                  adb shell flashpart boot_a /tmp/new.img
+                </code>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'rescue' && (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 space-y-3 text-xs text-slate-300">
+            <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-amber-400" />
+              深刷救砖（音量- 专属通道）
+            </h2>
+            <p className="text-slate-400">
+              本机硬件音量- 键直连 BootROM 深刷通道。保持原厂 splloader 与 uboot_a 不动，任何 boot / vendor_boot 异常均可在关机状态按住音量- 插 USB 进入 spd_dump 恢复：
+            </p>
+            <code className="block bg-slate-900 p-3 rounded text-teal-300 font-mono">
+              w boot_a boot_a.bin<br />
+              w vendor_boot_a vendor_boot_a.bin<br />
+              reset
+            </code>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
