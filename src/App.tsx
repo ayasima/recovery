@@ -64,15 +64,15 @@ export default function App() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">核心启动镜像（音量+进Rec）</span>
-                      <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">38.5 MB</span>
+                      <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">64 MB (整分区+AVBf)</span>
                     </div>
                     <h3 className="text-sm font-bold text-white mb-1">boot_a_volup_s6205.img</h3>
                     <p className="text-xs text-slate-400 mb-4">
-                      基于原厂 boot_a.bin，在 first_stage_init 移交前检测 KEY_VOLUMEUP：按住音量+开机直进 Recovery，不按 0 延迟正常启动。如需保留 Root，请先用 Magisk 修补本镜像再刷入。
+                      基于原厂 boot_a.bin，在 first_stage_init 移交前检测 KEY_VOLUMEUP；已补全 64MB 分区尺寸与 AVB0/AVBf 尾部避免原厂 vbmeta 校验重启。如需保留 Root，请先用 Magisk 修补本镜像再刷入。
                     </p>
                   </div>
                   <div className="text-[10px] font-mono text-slate-500 truncate">
-                    SHA-256: 819273a8520d133a4a0af9a38eb16ba7b129071609d36507726424420b0c2ffd
+                    SHA-256: ee0b582a97a307b37eb0611faf5ba53dec4bbcd0c3e96c7f11376e1ece7c34ec
                   </div>
                 </div>
 
@@ -80,15 +80,15 @@ export default function App() {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-teal-400">核心 Recovery（原厂微调）</span>
-                      <span className="text-[10px] font-mono bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded">26.9 MB</span>
+                      <span className="text-[10px] font-mono bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded">100 MB (整分区+AVBf)</span>
                     </div>
                     <h3 className="text-sm font-bold text-white mb-1">vendor_boot_stockmod_s6205.img</h3>
                     <p className="text-xs text-slate-400 mb-4">
-                      100% 保留原厂 DTB/UFS 驱动；跳过“无命令”，开启免密 Root ADB，内置 flashpart 与 fastbootd 单分区刷写。
+                      100% 保留原厂 DTB/UFS 驱动；跳过“无命令”，开启免密 Root ADB，内置 flashpart 与 fastbootd 单分区刷写，并补全 100MB AVB0/AVBf 结构。
                     </p>
                   </div>
                   <div className="text-[10px] font-mono text-slate-500 truncate">
-                    SHA-256: dc17842d4c7d360de17fa66adf31a4e8f5621f14fac2628186819abd16e309be
+                    SHA-256: 956591c024bca33cdf54bbdad45d28aeb2688068207a6df47a7fedff2b737c78
                   </div>
                 </div>
               </div>
